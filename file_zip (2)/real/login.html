@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR Store - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --success-color: #22c55e;
+            --primary-light: #6ee7b7;
+            --primary-dark: #047857;
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --bg-light: #f7fafc;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Layered atmospheric gradients - Contained in branding panel */
+        .branding-atmosphere-layer {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            top: -10%;
+            left: -10%;
+        }
+
+        .branding-atmosphere-layer:nth-child(1) {
+            background: radial-gradient(ellipse at 30% 20%, 
+                rgba(34, 139, 34, 0.3) 0%, 
+                rgba(50, 205, 50, 0.2) 30%, 
+                transparent 70%);
+        }
+
+        .branding-atmosphere-layer:nth-child(2) {
+            background: radial-gradient(ellipse at 70% 60%, 
+                rgba(144, 238, 144, 0.2) 0%, 
+                rgba(152, 251, 152, 0.15) 40%, 
+                transparent 80%);
+        }
+
+        .branding-atmosphere-layer:nth-child(3) {
+            background: radial-gradient(ellipse at 50% 80%, 
+                rgba(0, 100, 0, 0.25) 0%, 
+                rgba(34, 139, 34, 0.1) 50%, 
+                transparent 90%);
+        }
+
+        /* Floating particles with realistic physics - Contained in branding panel */
+        .branding-particle-system {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, 
+                rgba(144, 238, 144, 0.8) 0%, 
+                rgba(152, 251, 152, 0.4) 50%, 
+                transparent 100%);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+
+        /* Different particle sizes and behaviors */
+        .particle.small {
+            width: 3px;
+            height: 3px;
+            animation: particleFloat 15s linear infinite;
+        }
+
+        .particle.medium {
+            width: 5px;
+            height: 5px;
+            animation: particleFloat 20s linear infinite;
+        }
+
+        .particle.large {
+            width: 8px;
+            height: 8px;
+            animation: particleFloat 25s linear infinite;
+        }
+
+        /* Organic floating shapes - Branding panel only */
+        .branding-organic-shape {
+            position: absolute;
+            background: linear-gradient(45deg, 
+                rgba(34, 139, 34, 0.1) 0%, 
+                rgba(50, 205, 50, 0.05) 50%, 
+                transparent 100%);
+            border-radius: 50% 30% 70% 40%;
+            filter: blur(2px);
+            z-index: 1;
+        }
+
+
+
+
+
+        /* Mystical glow effects - Branding panel only */
+        .branding-mystical-glow {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, 
+                rgba(144, 238, 144, 0.15) 0%, 
+                rgba(152, 251, 152, 0.08) 30%, 
+                transparent 70%);
+            border-radius: 50%;
+            filter: blur(3px);
+            animation: mysticalPulse 12s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        /* Depth layers for parallax effect */
+        .depth-layer-1 { transform: translateZ(0) scale(1); }
+        .depth-layer-2 { transform: translateZ(-10px) scale(1.1); }
+        .depth-layer-3 { transform: translateZ(-20px) scale(1.2); }
+
+        /* Animations */
+
+
+
+
+
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-20vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+
+
+
+
+        @keyframes mysticalPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.2;
+            }
+        }
+
+
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-20px, -20px) rotate(120deg); }
+            66% { transform: translate(20px, -10px) rotate(240deg); }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Enhanced Notification Styles */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 
+                0 20px 25px rgba(0, 0, 0, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+            animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 380px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .notification.success {
+            border-left: 4px solid #22c55e;
+            color: #065f46;
+        }
+
+        .notification.error {
+            border-left: 4px solid #ef4444;
+            color: #7f1d1d;
+        }
+
+        .notification.info {
+            border-left: 4px solid var(--primary-color);
+            color: #064e3b;
+        }
+
+        .notification-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0;
+            margin-left: auto;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .notification-close:hover {
+            opacity: 1;
+        }
+
+        .login-container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 100vh;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0;
+            box-shadow: 
+                0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left Panel - Branding with Mystical Background */
+        .branding-panel {
+            flex: 1;
+            background: linear-gradient(135deg, 
+                #0d1b0d 0%, 
+                #1a2e1a 20%, 
+                #2d4a2d 40%, 
+                #1e3a1e 60%, 
+                #0f1f0f 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Mystical Atmospheric Background - Contained in branding panel */
+        .branding-atmospheric-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .branding-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+        }
+
+
+
+        .brand-logo {
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            border-radius: 30%;
+            animation: logoMorph 6s linear infinite;
+            z-index: -1;
+        }
+
+
+
+        @keyframes logoMorph {
+            0% { 
+                border-radius: 30%; 
+                transform: rotate(0deg); 
+            }
+            25% { 
+                border-radius: 40%; 
+                transform: rotate(90deg); 
+            }
+            50% { 
+                border-radius: 50%; 
+                transform: rotate(180deg); 
+            }
+            75% { 
+                border-radius: 40%; 
+                transform: rotate(270deg); 
+            }
+            100% { 
+                border-radius: 30%; 
+                transform: rotate(360deg); 
+            }
+        }
+
+
+
+        .brand-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            text-align: center;
+            line-height: 1.6;
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Right Panel - Form */
+        .form-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            background: rgba(255, 255, 255, 0.98);
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        .form-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 50px;
+            min-height: 100vh;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-header h1 {
+            color: var(--text-dark);
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-header .subtitle {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        .auth-tabs {
+            display: flex !important;
+            gap: 6px;
+            margin-bottom: 32px;
+            background: rgba(16, 185, 129, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 6px;
+            position: relative;
+            visibility: visible !important;
+            opacity: 1 !important;
+            /* Ensure tabs never disappear */
+            z-index: 1000;
+        }
+
+        .auth-tabs::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(52, 211, 153, 0.05));
+            border-radius: 16px;
+            z-index: -1;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-light);
+            font-weight: 600;
+            cursor: pointer !important;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            /* Ensure tabs are always clickable */
+            pointer-events: auto !important;
+        }
+
+        .auth-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: -1;
+        }
+
+        .auth-tab.active::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .auth-tab.active {
+            color: white;
+            box-shadow: 
+                0 4px 12px rgba(16, 185, 129, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .auth-tab:not(.active):hover {
+            background: rgba(16, 185, 129, 0.05);
+            color: var(--primary-color);
+        }
+
+        .form-container {
+            position: relative;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            color: var(--text-dark);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--white);
+            position: relative;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 
+                0 0 0 4px rgba(16, 185, 129, 0.12),
+                0 4px 12px rgba(16, 185, 129, 0.15);
+            transform: translateY(-1px);
+        }
+
+        input:hover:not(:focus) {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+            transition: color 0.3s ease;
+        }
+
+        input:focus::placeholder {
+            color: #cbd5e1;
+        }
+
+        /* Enhanced Form Group */
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            color: var(--text-dark);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group:focus-within label {
+            color: var(--primary-color);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+            background: rgba(16, 185, 129, 0.1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .password-wrapper:focus-within .password-toggle {
+            color: var(--primary-color);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 18px 32px;
+            background: var(--primary-gradient);
+            color: var(--white);
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            margin-top: 32px;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 12px 35px rgba(16, 185, 129, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        .submit-button:hover:not(:disabled)::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .submit-button:active:not(:disabled) {
+            transform: translateY(-1px) scale(1.01);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Enhanced Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .submit-success {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+            animation: successPulse 0.6s ease;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Error Animation */
+        .submit-error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            animation: errorShake 0.6s ease;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .forgot-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .forgot-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: width 0.3s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--secondary-color);
+        }
+
+        .forgot-link:hover::after {
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .branding-panel {
+                flex: none;
+                height: 40vh;
+                min-height: 300px;
+                padding: 40px 20px;
+            }
+
+            .brand-logo {
+                width: 80px;
+                height: 80px;
+                font-size: 32px;
+                margin-bottom: 20px;
+            }
+
+            .brand-title {
+                font-size: 28px;
+                margin-bottom: 12px;
+            }
+
+            .brand-subtitle {
+                font-size: 16px;
+            }
+
+            .form-content {
+                padding: 40px 30px;
+                min-height: 60vh;
+            }
+
+            .form-header h1 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .branding-panel {
+                padding: 30px 20px;
+            }
+
+            .form-content {
+                padding: 30px 20px;
+                min-height: auto;
+                justify-content: flex-start;
+            }
+
+            .brand-title {
+                font-size: 24px;
+            }
+
+            .form-header h1 {
+                font-size: 20px;
+            }
+
+            input {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1a202c;
+            }
+
+            .form-panel {
+                background: rgba(26, 32, 44, 0.95);
+            }
+
+            .form-header h1 {
+                color: var(--white);
+            }
+
+            .subtitle {
+                color: #cbd5e0;
+            }
+
+            label {
+                color: #e2e8f0;
+            }
+
+            input {
+                background: #2d3748;
+                border-color: #4a5568;
+                color: var(--white);
+            }
+
+            input:focus {
+                border-color: var(--primary-color);
+                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+            }
+
+            input::placeholder {
+                color: #718096;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="login-container">
+        <!-- Left Panel - Branding -->
+        <div class="branding-panel">
+            <!-- Mystical Atmospheric Background - Contained in branding panel -->
+            <div class="branding-atmospheric-background">
+                <!-- Layered atmospheric gradients -->
+                <div class="branding-atmosphere-layer depth-layer-3"></div>
+                <div class="branding-atmosphere-layer depth-layer-2"></div>
+                <div class="branding-atmosphere-layer depth-layer-1"></div>
+                
+                <!-- Mystical glow effects -->
+                <div class="branding-mystical-glow" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+                <div class="branding-mystical-glow" style="top: 60%; right: 20%; animation-delay: 4s;"></div>
+                <div class="branding-mystical-glow" style="bottom: 30%; left: 60%; animation-delay: 8s;"></div>
+                
+                <!-- Organic floating shapes -->
+                <div class="branding-organic-shape branding-wind-affected" style="width: 100px; height: 70px; top: 10%; left: 70%; animation-delay: 0s;"></div>
+                <div class="branding-organic-shape branding-wind-affected" style="width: 120px; height: 80px; top: 40%; left: 10%; animation-delay: 10s;"></div>
+                <div class="branding-organic-shape branding-wind-affected" style="width: 80px; height: 60px; bottom: 20%; right: 15%; animation-delay: 20s;"></div>
+                <div class="branding-organic-shape branding-wind-affected" style="width: 110px; height: 75px; top: 70%; left: 40%; animation-delay: 30s;"></div>
+            </div>
+
+            <!-- Floating Particle System - Contained in branding panel -->
+            <div class="branding-particle-system" id="brandingParticleSystem">
+                <!-- Particles will be generated by JavaScript -->
+            </div>
+            
+            <div class="brand-logo">SR</div>
+            <h1 class="brand-title">SR Store</h1>
+            <p class="brand-subtitle">Your complete user management system with role-based authentication and modern dashboard experience.</p>
+        </div>
+
+        <!-- Right Panel - Form -->
+        <div class="form-panel">
+            <div class="form-content">
+                <div class="form-header">
+                    <h1>Welcome Back</h1>
+                    <p class="subtitle">Sign in to continue to SR Store</p>
+                </div>
+
+                <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+                    <button class="auth-tab active" id="loginTab" role="tab" aria-selected="true" aria-controls="loginForm" tabindex="0">Login</button>
+                    <button class="auth-tab" id="registerTab" role="tab" aria-selected="false" aria-controls="registerForm" tabindex="0">Register</button>
+                </div>
+
+                <div class="form-container">
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username or Email</label>
+                    <input 
+                        type="text" 
+                        id="loginUsername" 
+                        name="username" 
+                        placeholder="Enter your username or email"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="loginPassword" 
+                            name="password" 
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <span class="password-toggle" onclick="togglePassword('loginPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button" id="loginBtn">
+                    <span id="loginBtnText">Login</span>
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="regFirstName">First Name</label>
+                    <input type="text" id="regFirstName" placeholder="First name">
+                </div>
+                <div class="form-group">
+                    <label for="regLastName">Last Name</label>
+                    <input type="text" id="regLastName" placeholder="Last name">
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Phone (Optional)</label>
+                    <input type="tel" id="regPhone" placeholder="Phone number">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPassword" placeholder="Create a password" required>
+                        <span class="password-toggle" onclick="togglePassword('regPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-button" id="registerBtn">
+                    <span id="registerBtnText">Create Account</span>
+                </button>
+            </form>
+        </div>
+
+                <div class="form-footer">
+                    <a href="#" class="forgot-link">Forgot Password?</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple, bulletproof tab system
+        let currentForm = 'login';
+
+        // Mystical Particle System with Realistic Physics - Branding Panel Only
+        class BrandingParticleSystem {
+            constructor() {
+                this.container = document.getElementById('brandingParticleSystem');
+                this.particles = [];
+                this.maxParticles = 15; // Fewer particles for branding panel
+                this.windStrength = 0.5;
+                this.windDirection = { x: 1, y: -0.3 };
+                
+                this.init();
+            }
+
+            init() {
+                // Create initial particles
+                for (let i = 0; i < this.maxParticles; i++) {
+                    setTimeout(() => {
+                        this.createParticle();
+                    }, i * 800); // Stagger particle creation
+                }
+
+                // Continuously create new particles
+                setInterval(() => {
+                    if (this.particles.length < this.maxParticles) {
+                        this.createParticle();
+                    }
+                }, 2000);
+
+                // Update wind direction periodically
+                setInterval(() => {
+                    this.updateWind();
+                }, 5000);
+            }
+
+            createParticle() {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random particle properties
+                const size = Math.random() * 0.6 + 0.4; // 0.4 to 1.0
+                const sizeClass = size < 0.5 ? 'small' : size < 0.7 ? 'medium' : 'large';
+                particle.classList.add(sizeClass);
+                
+                // Random starting position within branding panel
+                const brandingPanel = this.container.parentElement;
+                const panelWidth = brandingPanel.offsetWidth;
+                const panelHeight = brandingPanel.offsetHeight;
+                const startX = Math.random() * panelWidth;
+                const startY = panelHeight + 20;
+                
+                particle.style.left = startX + 'px';
+                particle.style.top = startY + 'px';
+                
+                // Random animation duration and delay
+                const duration = 15 + Math.random() * 15; // 15-30 seconds
+                const delay = Math.random() * 3; // 0-3 seconds delay
+                
+                particle.style.animationDuration = duration + 's';
+                particle.style.animationDelay = delay + 's';
+                
+                // Random horizontal drift
+                const drift = (Math.random() - 0.5) * 200; // -100 to 100px drift
+                particle.style.setProperty('--drift', drift + 'px');
+                
+                this.container.appendChild(particle);
+                this.particles.push(particle);
+                
+                // Remove particle after animation
+                setTimeout(() => {
+                    this.removeParticle(particle);
+                }, (duration + delay) * 1000);
+            }
+
+            removeParticle(particle) {
+                if (particle && particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                    const index = this.particles.indexOf(particle);
+                    if (index > -1) {
+                        this.particles.splice(index, 1);
+                    }
+                }
+            }
+
+            updateWind() {
+                // Simulate changing wind patterns
+                this.windDirection.x = 0.5 + Math.random() * 1; // 0.5 to 1.5
+                this.windDirection.y = -0.5 + Math.random() * 0.4; // -0.5 to -0.1
+                this.windStrength = 0.3 + Math.random() * 0.7; // 0.3 to 1.0
+                
+                // Apply wind effect to existing particles
+                this.particles.forEach(particle => {
+                    const currentTransform = particle.style.transform || '';
+                    const windOffset = this.windStrength * 20;
+                    particle.style.transform = currentTransform + ` translateX(${windOffset}px)`;
+                });
+            }
+        }
+
+        // Enhanced particle animation with wind physics
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes particleFloat {
+                0% {
+                    transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                    opacity: 0;
+                }
+                5% {
+                    opacity: 1;
+                }
+                25% {
+                    transform: translateY(-25vh) translateX(var(--drift, 0px)) rotate(90deg) scale(1);
+                }
+                50% {
+                    transform: translateY(-50vh) translateX(calc(var(--drift, 0px) * 1.5)) rotate(180deg) scale(1.1);
+                }
+                75% {
+                    transform: translateY(-75vh) translateX(calc(var(--drift, 0px) * 2)) rotate(270deg) scale(1);
+                }
+                95% {
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(-100vh) translateX(calc(var(--drift, 0px) * 2.5)) rotate(360deg) scale(0.6);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+
+
+
+
+        // Toggle password visibility
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+
+        // Simple tab switching function
+        function switchForm(formType) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+
+            // Always ensure tabs are visible first
+            const authTabs = document.querySelector('.auth-tabs');
+            if (authTabs) {
+                authTabs.style.display = 'flex';
+                authTabs.style.visibility = 'visible';
+            }
+
+            if (formType === 'login') {
+                if (loginForm) loginForm.classList.remove('hidden');
+                if (registerForm) registerForm.classList.add('hidden');
+                if (loginTab) {
+                    loginTab.classList.add('active');
+                    loginTab.style.display = 'block';
+                    loginTab.style.visibility = 'visible';
+                }
+                if (registerTab) {
+                    registerTab.classList.remove('active');
+                    registerTab.style.display = 'block';
+                    registerTab.style.visibility = 'visible';
+                }
+                currentForm = 'login';
+            } else {
+                if (loginForm) loginForm.classList.add('hidden');
+                if (registerForm) registerForm.classList.remove('hidden');
+                if (loginTab) {
+                    loginTab.classList.remove('active');
+                    loginTab.style.display = 'block';
+                    loginTab.style.visibility = 'visible';
+                }
+                if (registerTab) {
+                    registerTab.classList.add('active');
+                    registerTab.style.display = 'block';
+                    registerTab.style.visibility = 'visible';
+                }
+                currentForm = 'register';
+            }
+        }
+
+        // Enhanced notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            const iconMap = {
+                success: '✓',
+                error: '✕',
+                info: 'ℹ'
+            };
+            
+            notification.innerHTML = `
+                <span class="notification-icon">${iconMap[type] || 'ℹ'}</span>
+                <span>${message}</span>
+                <button class="notification-close" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Trigger show animation
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 400);
+                }
+            }, 4000);
+        }
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showNotification('Please fill in all fields', 'error');
+                return;
+            }
+
+            btnText.innerHTML = '<span class="loading"></span>';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', data.user?.email || username);
+                    localStorage.setItem('userRole', data.user?.role || 'customer');
+                    
+                    // Redirect based on user role
+                    if (data.user?.role === 'admin') {
+                        showNotification('Welcome Admin! Redirecting to dashboard...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'admin_dashboard.html';
+                        }, 1200);
+                    } else {
+                        showNotification('Login successful! Redirecting...', 'success');
+                        setTimeout(() => {
+                            window.location.href = 'products.html';
+                        }, 1200);
+                    }
+                } else {
+                    showNotification(data.error || 'Invalid credentials', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification('Network error. Please check if the server is running.', 'error');
+            } finally {
+                btnText.textContent = 'Login';
+                button.disabled = false;
+            }
+        });
+
+        // Handle register form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('registerBtn');
+            const btnText = document.getElementById('registerBtnText');
+            
+            const formData = {
+                username: document.getElementById('regUsername').value.trim(),
+                email: document.getElementById('regEmail').value.trim(),
+                password: document.getElementById('regPassword').value,
+                first_name: document.getElementById('regFirstName').value.trim() || undefined,
+                last_name: document.getElementById('regLastName').value.trim() || undefined,
+                phone: document.getElementById('regPhone').value.trim() || undefined
+            };
+
+            if (!formData.username || !formData.email || !formData.password) {
+                showNotification('Please fill in all required fields', 'error');
+                return;
+            }
+
+            btnText.innerHTML = '<span class="loading"></span>';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/register', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+
+                if (response.ok) {
+                    showNotification('Registration successful! Logging you in...', 'success');
+                    
+                    // Auto-login after successful registration
+                    const loginResponse = await fetch('http://127.0.0.1:5000/login', {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            username: formData.username, 
+                            password: formData.password 
+                        })
+                    });
+
+                    if (loginResponse.ok) {
+                        const loginData = await loginResponse.json();
+                        localStorage.setItem('isLoggedIn', 'true');
+                        localStorage.setItem('userEmail', formData.email);
+                        localStorage.setItem('userRole', loginData.user?.role || 'customer');
+                        
+                        // Redirect based on user role
+                        if (loginData.user?.role === 'admin') {
+                            setTimeout(() => {
+                                window.location.href = 'admin_dashboard.html';
+                            }, 1200);
+                        } else {
+                            setTimeout(() => {
+                                window.location.href = 'products.html';
+                            }, 1200);
+                        }
+                    } else {
+                        showNotification('Registration successful! Please login.', 'success');
+                        switchForm('login');
+                    }
+                } else {
+                    showNotification(data.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showNotification('Network error. Please check if the server is running.', 'error');
+            } finally {
+                btnText.textContent = 'Create Account';
+                button.disabled = false;
+            }
+        });
+
+        // Simple tab click handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            
+            if (loginTab) {
+                loginTab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchForm('login');
+                });
+            }
+            
+            if (registerTab) {
+                registerTab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchForm('register');
+                });
+            }
+            
+            // Set initial state
+            switchForm('login');
+            
+            // Initialize mystical particle system for branding panel
+            new BrandingParticleSystem();
+
+        });
+
+        // Ensure tabs are always visible - Simple backup system
+        function ensureTabsVisible() {
+            const authTabs = document.querySelector('.auth-tabs');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            
+            if (authTabs) {
+                authTabs.style.display = 'flex';
+                authTabs.style.visibility = 'visible';
+                authTabs.style.opacity = '1';
+            }
+            
+            if (loginTab) {
+                loginTab.style.display = 'block';
+                loginTab.style.visibility = 'visible';
+                loginTab.style.opacity = '1';
+                loginTab.style.pointerEvents = 'auto';
+            }
+            
+            if (registerTab) {
+                registerTab.style.display = 'block';
+                registerTab.style.visibility = 'visible';
+                registerTab.style.opacity = '1';
+                registerTab.style.pointerEvents = 'auto';
+            }
+        }
+
+        // Run tab visibility check every 500ms to ensure they never disappear
+        setInterval(ensureTabsVisible, 500);
+
+        // Check if already logged in
+        function checkExistingLogin() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userRole = localStorage.getItem('userRole');
+            
+            if (isLoggedIn) {
+                if (userRole === 'admin') {
+                    window.location.href = 'admin_dashboard.html';
+                } else {
+                    window.location.href = 'products.html';
+                }
+            }
+        }
+
+        // Call login check
+        checkExistingLogin();
+    </script>
+</body>
+</html>

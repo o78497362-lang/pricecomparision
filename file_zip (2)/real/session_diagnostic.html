@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Session Diagnostic Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .info { background: #e3f2fd; border-color: #2196f3; }
+        .warning { background: #fff3cd; border-color: #ffeaa7; }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #1976d2; }
+        .step { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Session Diagnostic Tool</h1>
+        <p>This tool will help us identify why sessions aren't persisting between pages.</p>
+        
+        <div class="section info">
+            <h3>📋 Current Status</h3>
+            <div id="currentStatus">Loading...</div>
+        </div>
+        
+        <div class="section">
+            <h3>🧪 Step 1: Check Browser Storage</h3>
+            <button onclick="checkStorage()">Check All Storage</button>
+            <div id="storageResult"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🔐 Step 2: Test Fresh Login</h3>
+            <div class="step">
+                <strong>Login Credentials:</strong>
+                <input type="text" id="username" value="test" placeholder="Username">
+                <input type="password" id="password" value="test123" placeholder="Password">
+                <button onclick="testLogin()">Test Login</button>
+            </div>
+            <div id="loginResult"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🌐 Step 3: Test API Call</h3>
+            <button onclick="testAPI()">Test /me Endpoint</button>
+            <button onclick="testDebugSession()">Test Debug Session</button>
+            <div id="apiResult"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🍪 Step 4: Check Cookies</h3>
+            <button onclick="checkCookies()">Check All Cookies</button>
+            <div id="cookieResult"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🔄 Step 5: Full Flow Test</h3>
+            <button onclick="runFullTest()">Run Complete Test</button>
+            <div id="fullTestResult"></div>
+        </div>
+        
+        <div class="section">
+            <h3>🧹 Cleanup Tools</h3>
+            <button onclick="clearAll()">Clear All Data</button>
+            <button onclick="clearStorage()">Clear Storage Only</button>
+            <button onclick="clearCookies()">Clear Cookies Only</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentStatus();
+        });
+
+        function updateCurrentStatus() {
+            const status = document.getElementById('currentStatus');
+            const now = new Date().toLocaleString();
+            const url = window.location.href;
+            const localStorage_data = {
+                isLoggedIn: localStorage.getItem('isLoggedIn'),
+                userEmail: localStorage.getItem('userEmail'),
+                userRole: localStorage.getItem('userRole')
+            };
+            
+            status.innerHTML = `
+                <strong>Time:</strong> ${now}<br>
+                <strong>URL:</strong> ${url}<br>
+                <strong>LocalStorage:</strong> ${JSON.stringify(localStorage_data, null, 2)}<br>
+                <strong>Cookies:</strong> ${document.cookie || 'None'}
+            `;
+        }
+
+        function checkStorage() {
+            const result = document.getElementById('storageResult');
+            
+            // Check localStorage
+            const localData = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                localData[key] = localStorage.getItem(key);
+            }
+            
+            // Check sessionStorage
+            const sessionData = {};
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                sessionData[key] = sessionStorage.getItem(key);
+            }
+            
+            result.innerHTML = `
+                <div class="info">
+                    <h4>📦 LocalStorage:</h4>
+                    <pre>${JSON.stringify(localData, null, 2)}</pre>
+                    
+                    <h4>📦 SessionStorage:</h4>
+                    <pre>${JSON.stringify(sessionData, null, 2)}</pre>
+                    
+                    <h4>🍪 Document Cookies:</h4>
+                    <pre>${document.cookie || 'No cookies found'}</pre>
+                </div>
+            `;
+        }
+
+        async function testLogin() {
+            const result = document.getElementById('loginResult');
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            result.innerHTML = '<div class="info">🔄 Testing login...</div>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include', // This is crucial for cookies
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store in localStorage like the real login does
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userRole', data.user.role);
+                    
+                    result.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Login Successful!</h4>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                            <p><strong>Cookies after login:</strong> ${document.cookie || 'None'}</p>
+                        </div>
+                    `;
+                    updateCurrentStatus();
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Login Failed!</h4>
+                            <p>Status: ${response.status}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Network Error!</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testAPI() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '<div class="info">🔄 Testing API...</div>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/me', {
+                    method: 'GET',
+                    credentials: 'include' // Include cookies
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `
+                        <div class="success">
+                            <h4>✅ API Success!</h4>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <div class="error">
+                            <h4>❌ API Failed!</h4>
+                            <p>Status: ${response.status}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                            <p><strong>Current cookies:</strong> ${document.cookie || 'None'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Network Error!</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testDebugSession() {
+            const result = document.getElementById('apiResult');
+            result.innerHTML = '<div class="info">🔄 Testing debug session...</div>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/debug-session', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                result.innerHTML = `
+                    <div class="info">
+                        <h4>🔍 Debug Session Info:</h4>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        <p><strong>Browser cookies:</strong> ${document.cookie || 'None'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Debug Error!</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function checkCookies() {
+            const result = document.getElementById('cookieResult');
+            const cookies = document.cookie;
+            
+            if (cookies) {
+                const cookieArray = cookies.split(';').map(cookie => {
+                    const [name, value] = cookie.trim().split('=');
+                    return { name, value };
+                });
+                
+                result.innerHTML = `
+                    <div class="info">
+                        <h4>🍪 Found Cookies:</h4>
+                        <pre>${JSON.stringify(cookieArray, null, 2)}</pre>
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="warning">
+                        <h4>⚠️ No Cookies Found</h4>
+                        <p>This might be why sessions aren't persisting!</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function runFullTest() {
+            const result = document.getElementById('fullTestResult');
+            result.innerHTML = '<div class="info">🔄 Running full test sequence...</div>';
+            
+            let testResults = [];
+            
+            // Step 1: Clear everything
+            localStorage.clear();
+            sessionStorage.clear();
+            testResults.push('✅ Cleared all storage');
+            
+            // Step 2: Test login
+            try {
+                const loginResponse = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username: 'test', password: 'test123' })
+                });
+                
+                if (loginResponse.ok) {
+                    const loginData = await loginResponse.json();
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', loginData.user.email);
+                    localStorage.setItem('userRole', loginData.user.role);
+                    testResults.push('✅ Login successful');
+                    testResults.push(`📦 Cookies after login: ${document.cookie || 'None'}`);
+                } else {
+                    testResults.push('❌ Login failed');
+                    result.innerHTML = `<div class="error">${testResults.join('<br>')}</div>`;
+                    return;
+                }
+            } catch (error) {
+                testResults.push(`❌ Login error: ${error.message}`);
+                result.innerHTML = `<div class="error">${testResults.join('<br>')}</div>`;
+                return;
+            }
+            
+            // Step 3: Test API immediately after login
+            try {
+                const apiResponse = await fetch('http://127.0.0.1:5000/me', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (apiResponse.ok) {
+                    testResults.push('✅ API call successful immediately after login');
+                } else {
+                    testResults.push(`❌ API call failed: Status ${apiResponse.status}`);
+                }
+            } catch (error) {
+                testResults.push(`❌ API error: ${error.message}`);
+            }
+            
+            // Step 4: Wait a moment and test again
+            setTimeout(async () => {
+                try {
+                    const apiResponse2 = await fetch('http://127.0.0.1:5000/me', {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+                    
+                    if (apiResponse2.ok) {
+                        testResults.push('✅ API call successful after delay');
+                    } else {
+                        testResults.push(`❌ API call failed after delay: Status ${apiResponse2.status}`);
+                    }
+                } catch (error) {
+                    testResults.push(`❌ API error after delay: ${error.message}`);
+                }
+                
+                result.innerHTML = `
+                    <div class="info">
+                        <h4>🧪 Full Test Results:</h4>
+                        <div>${testResults.join('<br>')}</div>
+                        <br>
+                        <strong>Final State:</strong><br>
+                        LocalStorage: ${JSON.stringify({
+                            isLoggedIn: localStorage.getItem('isLoggedIn'),
+                            userEmail: localStorage.getItem('userEmail'),
+                            userRole: localStorage.getItem('userRole')
+                        })}<br>
+                        Cookies: ${document.cookie || 'None'}
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        function clearAll() {
+            localStorage.clear();
+            sessionStorage.clear();
+            // Note: Can't clear HTTP-only cookies from JavaScript
+            document.getElementById('currentStatus').innerHTML = '🧹 All client-side data cleared';
+            updateCurrentStatus();
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            updateCurrentStatus();
+        }
+
+        function clearCookies() {
+            // Can only clear non-HTTP-only cookies
+            document.cookie.split(";").forEach(function(c) { 
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+            });
+            updateCurrentStatus();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Session</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 5px 0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Session Debug Tool</h1>
+    
+    <div class="debug-box">
+        <h3>Current Session Status</h3>
+        <div id="sessionStatus"></div>
+        <button onclick="checkSession()">Refresh Status</button>
+        <button onclick="clearSession()">Clear Session</button>
+        <button onclick="testLogin()">Test Login</button>
+    </div>
+
+    <div class="debug-box">
+        <h3>Quick Actions</h3>
+        <button onclick="goToLogin()">Go to Login</button>
+
+        <button onclick="goToProducts()">Go to Products</button>
+    </div>
+
+    <div class="debug-box">
+        <h3>API Test</h3>
+        <div id="apiStatus"></div>
+        <button onclick="testAPI()">Test API Connection</button>
+        <button onclick="testMeEndpoint()">Test /me Endpoint</button>
+    </div>
+
+    <script>
+        function checkSession() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const userEmail = localStorage.getItem('userEmail');
+            const userRole = localStorage.getItem('userRole');
+            
+            const statusDiv = document.getElementById('sessionStatus');
+            
+            let html = '<h4>LocalStorage Contents:</h4>';
+            html += `<div class="status ${isLoggedIn ? 'success' : 'error'}">isLoggedIn: ${isLoggedIn || 'null'}</div>`;
+            html += `<div class="status ${userEmail ? 'success' : 'error'}">userEmail: ${userEmail || 'null'}</div>`;
+            html += `<div class="status ${userRole ? 'success' : 'error'}">userRole: ${userRole || 'null'}</div>`;
+            
+            html += '<h4>All LocalStorage Keys:</h4>';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                html += `<div class="status info">${key}: ${value}</div>`;
+            }
+            
+            statusDiv.innerHTML = html;
+        }
+
+        function clearSession() {
+            localStorage.clear();
+            checkSession();
+            alert('Session cleared!');
+        }
+
+        async function testLogin() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'test', password: 'test123' })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', data.user?.email || 'test@example.com');
+                    localStorage.setItem('userRole', data.user?.role || 'customer');
+                    alert('Login successful!');
+                    checkSession();
+                } else {
+                    alert('Login failed: ' + data.error);
+                }
+            } catch (error) {
+                alert('Network error: ' + error.message);
+            }
+        }
+
+        async function testAPI() {
+            const statusDiv = document.getElementById('apiStatus');
+            try {
+                const response = await fetch('http://127.0.0.1:5000/');
+                const data = await response.json();
+                statusDiv.innerHTML = `<div class="status success">API Connected: ${data.message}</div>`;
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">API Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testMeEndpoint() {
+            const statusDiv = document.getElementById('apiStatus');
+            try {
+                const response = await fetch('http://127.0.0.1:5000/me', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.innerHTML = `<div class="status success">/me endpoint works: ${JSON.stringify(data.user)}</div>`;
+                } else {
+                    statusDiv.innerHTML = `<div class="status error">/me endpoint failed: ${response.status}</div>`;
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="status error">/me error: ${error.message}</div>`;
+            }
+        }
+
+        function goToLogin() { window.location.href = 'login.html'; }
+
+        function goToProducts() { window.location.href = 'products.html'; }
+
+        // Auto-check on load
+        window.addEventListener('load', checkSession);
+    </script>
+</body>
+</html>
